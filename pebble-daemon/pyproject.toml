@@ -1,0 +1,29 @@
+[project]
+name = "pebble-daemon"
+version = "0.1.0"
+description = "USB bridge between the OMNI pebble and omni-brain — upload audio clips on button release."
+requires-python = ">=3.10"
+dependencies = [
+    "pebble-sdk",
+    "httpx>=0.28",
+    "click>=8.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+]
+
+[project.scripts]
+pebble-daemon = "pebble_daemon.__main__:cli"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["pebble_daemon*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

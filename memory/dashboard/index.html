@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMNI Memory — Knowledge Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/general-sans" rel="stylesheet">
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  /* OMNI Design System — see ~/OMNI_APP/OMNI_design.md */
+  /* Neutrals (Earth) */
+  --bg-primary: #F9F6F2;        /* Cream — page background */
+  --bg-secondary: #FFFFFF;      /* White — surfaces/cards */
+  --bg-tertiary: #F0ECE6;       /* Cream Mid — chips/inputs */
+  --border: #E0D9D0;            /* Sand */
+  --text-primary: #1E1A15;      /* Night */
+  --text-body: #4A4238;         /* Earth */
+  --text-secondary: #7A7062;    /* Bark */
+  --text-hint: #B0A899;         /* Stone */
+
+  /* Primary (Berry/Warmth) */
+  --accent: #A86B6B;            /* Warmth */
+  --accent-dim: #8B5252;        /* Warmth Deep */
+  --accent-light: #C49090;      /* Warmth Light */
+  --accent-glow: #F0DEDE;       /* Warmth Glow */
+
+  /* Semantic — used as node colors per wiki type */
+  --person:  #5A8FA8;           /* Sky — people feel calm/grounded */
+  --concept: #A86B6B;           /* Warmth — brand identity for ideas */
+  --project: #6B9E73;           /* Sage — active/alive */
+  --place:   #C47A50;           /* Berry terracotta */
+  --event:   #C4A84E;           /* Amber */
+  --topic:   #8B5252;           /* Warmth Deep */
+  --source:  #B0A899;           /* Stone */
+  --misc:    #7A7062;           /* Bark */
+  --daily:   #C49090;           /* Warmth Light */
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'General Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-body);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+}
+
+/* Custom scrollbar — OMNI warmth */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-hint); }
+
+/* ── Graph Canvas ── */
+#graph-container {
+  flex: 1;
+  position: relative;
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.link {
+  stroke: #B0A899;
+  stroke-opacity: 0.35;
+  stroke-width: 1;
+}
+
+.link.highlighted {
+  stroke: var(--accent);
+  stroke-opacity: 0.85;
+  stroke-width: 2;
+}
+
+/* Pebble nodes (path elements) — OMNI logo silhouette, sized per node */
+/* vector-effect keeps the stroke at a constant screen width even though the
+   pebble path is scaled up by `d.radius` in the SVG transform. Without this,
+   small pebbles end up almost entirely stroke and their fill color vanishes. */
+.node .pebble {
+  stroke: white;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease;
+  filter: drop-shadow(0 1px 2px rgba(74, 66, 56, 0.1));
+}
+
+.node .pebble:hover {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.node.selected .pebble {
+  stroke: var(--accent-dim);
+  stroke-width: 2.5;
+}
+
+.node text {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 500;
+  fill: var(--text-body);
+  pointer-events: none;
+  text-anchor: middle;
+}
+
+.link-label {
+  font-family: var(--font-body);
+  font-size: 8px;
+  fill: var(--text-hint);
+  pointer-events: none;
+  text-anchor: middle;
+}
+
+/* ── Top Bar ── */
+#top-bar {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  right: 360px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  z-index: 10;
+  flex-wrap: wrap;
+}
+
+body.tasks-mode #top-bar { right: 16px; }
+body.tasks-mode #side-panel { display: none; }
+body.tasks-mode #graph-container { display: none; }
+body.tasks-mode .filter-btn { display: none; }
+body.tasks-mode #search-box { display: none; }
+
+#top-bar h1 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Pebble logo mark next to title */
+#top-bar h1::before {
+  content: '';
+  width: 22px;
+  height: 20px;
+  background: var(--accent);
+  border-radius: 58% 42% 55% 45% / 50% 55% 45% 50%;
+  opacity: 0.18;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  flex-shrink: 0;
+}
+
+#top-bar .accent { color: var(--accent); }
+
+#search-box {
+  flex: 1;
+  min-width: 180px;
+  max-width: 360px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: white;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#search-box:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+#search-box::placeholder { color: var(--text-hint); }
+
+.filter-btn {
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.filter-btn:hover {
+  border-color: var(--accent-light);
+  color: var(--accent-dim);
+}
+
+.filter-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-glow);
+}
+
+/* ── Side Panel Resizer ── */
+#side-resizer {
+  width: 4px;
+  flex-shrink: 0;
+  cursor: col-resize;
+  background: transparent;
+  transition: background 0.2s ease;
+  position: relative;
+  z-index: 5;
+}
+
+/* Wider invisible hit target, so the 4px line is easy to grab */
+#side-resizer::before {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+}
+
+#side-resizer:hover,
+#side-resizer.dragging {
+  background: var(--accent-light);
+}
+
+body.tasks-mode #side-resizer { display: none; }
+body.resizing-side { cursor: col-resize; user-select: none; }
+body.resizing-side * { user-select: none !important; }
+
+/* ── Side Panel ── */
+#side-panel {
+  width: 340px;
+  min-width: 280px;
+  background: white;
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* Long URLs / wiki links in page body shouldn't overflow a narrow panel */
+.panel-section { overflow-wrap: anywhere; word-break: break-word; }
+.page-body, .page-body a, .page-body code { overflow-wrap: anywhere; }
+.connection-item { min-width: 0; flex-wrap: wrap; }
+
+.panel-section {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-section h3 {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.panel-section h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-right: 4px;
+}
+
+.badge.person  { background: #5A8FA820; color: var(--person); }
+.badge.concept { background: var(--accent-glow); color: var(--accent-dim); }
+.badge.project { background: #6B9E7320; color: var(--project); }
+.badge.place   { background: #C47A5020; color: var(--place); }
+.badge.event   { background: #C4A84E20; color: var(--event); }
+.badge.topic   { background: #8B525220; color: var(--topic); }
+.badge.source  { background: #B0A89920; color: var(--source); }
+.badge.daily   { background: #C4909020; color: var(--daily); }
+.badge.misc    { background: #7A706220; color: var(--misc); }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stat-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 10px;
+  text-align: center;
+  transition: border-color 0.2s ease, transform 0.3s ease;
+}
+
+.stat-card:hover {
+  border-color: var(--accent-light);
+  transform: translateY(-2px);
+}
+
+.stat-card .value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: -0.01em;
+}
+
+.stat-card .label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  letter-spacing: 0.04em;
+}
+
+/* ── Page Body (markdown) ── */
+.page-body {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-top: 10px;
+}
+
+.page-body h1, .page-body h2, .page-body h3 {
+  color: var(--text-primary);
+  margin-top: 12px;
+  margin-bottom: 6px;
+}
+
+.page-body h2 { font-size: 14px; }
+.page-body h3 { font-size: 13px; }
+
+.page-body p { margin-bottom: 8px; }
+
+.page-body ul, .page-body ol {
+  margin-left: 18px;
+  margin-bottom: 8px;
+}
+
+.page-body li { margin-bottom: 3px; }
+
+.page-body a, .page-body .wiki-link {
+  color: var(--accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.page-body a:hover, .page-body .wiki-link:hover {
+  text-decoration: underline;
+}
+
+.page-body code {
+  background: var(--bg-tertiary);
+  color: var(--accent-dim);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: 'SF Mono', Menlo, monospace;
+}
+
+.page-body blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 10px;
+  color: var(--text-hint);
+  margin-bottom: 8px;
+}
+
+.connection-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.connection-item:hover { color: var(--text-primary); }
+
+.connection-item .rel {
+  color: var(--text-hint);
+  font-size: 10px;
+  font-style: italic;
+}
+
+.connection-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── Search Results ── */
+.search-result {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.search-result:hover { color: var(--text-primary); }
+
+.search-result .sr-title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.search-result .sr-summary {
+  color: var(--text-hint);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+/* ── Empty State ── */
+#empty-state {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-hint);
+}
+
+#empty-state h2 { font-size: 16px; margin-bottom: 8px; color: var(--text-secondary); }
+
+/* ── View Tabs ── */
+.view-tabs {
+  display: flex;
+  gap: 4px;
+  margin-right: 6px;
+}
+
+.view-tab {
+  padding: 7px 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-tab:hover {
+  color: var(--accent-dim);
+  border-color: var(--accent-light);
+}
+
+.view-tab.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(168, 107, 107, 0.2);
+}
+
+/* ── Tasks View ── */
+#tasks-container {
+  flex: 1;
+  display: none;
+  flex-direction: column;
+  padding: 70px 32px 32px;
+  overflow-y: auto;
+}
+
+#tasks-container.visible { display: flex; }
+
+#tasks-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+#tasks-header h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+#tasks-today-label {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+#new-task-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+  padding: 16px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+#new-task-input {
+  flex: 1;
+  background: var(--bg-primary);
+  border: 1.5px solid var(--border);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#new-task-input:focus {
+  border-color: var(--accent);
+  background: white;
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+#new-task-input::placeholder { color: var(--text-hint); }
+
+#new-task-date {
+  background: var(--bg-primary);
+  border: 1.5px solid var(--border);
+  color: var(--text-body);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+  color-scheme: light;
+  transition: border-color 0.2s ease;
+}
+
+#new-task-date:focus { border-color: var(--accent); }
+
+#new-task-submit {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#new-task-submit:hover {
+  background: var(--accent-dim);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(168, 107, 107, 0.25);
+}
+
+.task-bucket {
+  margin-bottom: 24px;
+}
+
+.task-bucket h3 {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-bucket-count {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  padding: 2px 9px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.task-bucket.overdue h3 { color: #C47A50; } /* Berry terracotta */
+.task-bucket.today h3 { color: var(--accent); }
+
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  transition: all 0.25s ease;
+}
+
+.task-item:hover {
+  border-color: var(--accent-light);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(74, 66, 56, 0.05);
+}
+
+.task-item.completed { opacity: 0.55; }
+
+.task-checkbox {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--text-hint);
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  transition: all 0.2s ease;
+}
+
+.task-checkbox:hover {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+}
+
+.task-checkbox.checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.task-checkbox.checked::after {
+  content: '✓';
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.task-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.task-text {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.task-item.completed .task-text {
+  text-decoration: line-through;
+  color: var(--text-hint);
+}
+
+.task-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--text-hint);
+}
+
+.task-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.task-due.overdue { color: #C47A50; }
+.task-due.today { color: var(--accent); font-weight: 600; }
+
+.task-link-pill {
+  background: var(--accent-glow);
+  color: var(--accent-dim);
+  padding: 2px 10px;
+  border-radius: 9999px;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.task-link-pill:hover { background: var(--accent-light); color: white; }
+
+.task-source {
+  color: var(--text-hint);
+  font-size: 10px;
+}
+
+#tasks-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-hint);
+}
+
+#tasks-empty h3 {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+</style>
+</head>
+<body>
+
+<div id="top-bar">
+  <h1>OMNI <span class="accent">Memory</span></h1>
+  <div class="view-tabs">
+    <button class="view-tab active" data-view="graph">Graph</button>
+    <button class="view-tab" data-view="tasks">Tasks</button>
+  </div>
+  <input type="text" id="search-box" placeholder="Search your wiki...">
+  <button class="filter-btn active" data-filter="all">All</button>
+  <button class="filter-btn" data-filter="person">People</button>
+  <button class="filter-btn" data-filter="concept">Concepts</button>
+  <button class="filter-btn" data-filter="project">Projects</button>
+  <button class="filter-btn" data-filter="place">Places</button>
+  <button class="filter-btn" data-filter="event">Events</button>
+  <button class="filter-btn" data-filter="topic">Topics</button>
+</div>
+
+<div id="graph-container">
+  <svg id="graph-svg"></svg>
+</div>
+
+<div id="tasks-container">
+  <div id="tasks-header">
+    <h2>Tasks</h2>
+    <span id="tasks-today-label"></span>
+  </div>
+
+  <form id="new-task-form">
+    <input type="text" id="new-task-input" placeholder="Add a task… (e.g. 'call mum tomorrow')" maxlength="500" required>
+    <input type="date" id="new-task-date" title="Optional due date">
+    <button type="submit" id="new-task-submit">Add</button>
+  </form>
+
+  <div id="tasks-list"></div>
+</div>
+
+<div id="side-resizer" title="Drag to resize"></div>
+
+<div id="side-panel">
+  <!-- Stats Section -->
+  <div class="panel-section" id="stats-section">
+    <h3>Wiki Stats</h3>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="value" id="stat-pages">-</div><div class="label">Pages</div></div>
+      <div class="stat-card"><div class="value" id="stat-links">-</div><div class="label">Links</div></div>
+      <div class="stat-card"><div class="value" id="stat-raw">-</div><div class="label">Raw Inputs</div></div>
+      <div class="stat-card"><div class="value" id="stat-types">-</div><div class="label">Types</div></div>
+    </div>
+  </div>
+
+  <!-- Search Results (shown when searching) -->
+  <div class="panel-section" id="search-results" style="display:none;">
+    <h3>Search Results</h3>
+    <div id="search-list"></div>
+  </div>
+
+  <!-- Page Detail Section -->
+  <div class="panel-section" id="page-detail" style="display:none;">
+    <h3>Selected Page</h3>
+    <h2 id="detail-title"></h2>
+    <div>
+      <span class="badge" id="detail-type"></span>
+    </div>
+    <div id="detail-tags" style="margin-top:6px;"></div>
+    <div class="page-body" id="detail-body"></div>
+  </div>
+
+  <!-- Connections Section -->
+  <div class="panel-section" id="connections-section" style="display:none;">
+    <h3>Links</h3>
+    <div id="connections-list"></div>
+  </div>
+</div>
+
+<script>
+const API_BASE = 'http://127.0.0.1:8100';
+
+// OMNI palette — matches CSS vars in :root (see ~/OMNI_APP/OMNI_design.md)
+const TYPE_COLORS = {
+  person:  '#5A8FA8',  // Sky
+  concept: '#A86B6B',  // Warmth
+  project: '#6B9E73',  // Sage
+  place:   '#C47A50',  // Berry terracotta
+  event:   '#C4A84E',  // Amber
+  topic:   '#8B5252',  // Warmth Deep
+  source:  '#B0A899',  // Stone
+  daily:   '#C49090',  // Warmth Light
+  misc:    '#7A7062',  // Bark
+};
+
+// ── Pebble shapes (logo silhouette + natural variants) ──
+// Each path is normalized so its widest half-extent ≈ 1 unit, centered at origin.
+// Derived from the OMNI logo pebble and the HeroPebbles field in ~/OMNI_APP/OMNI_design.md.
+const PEBBLE_SHAPES = [
+  // Logo pebble — slightly taller than wide
+  "M0,-0.96 C-0.58,-1 -1.04,-0.58 -1,0.04 C-0.96,0.63 -0.54,0.96 0,0.96 C0.54,0.96 0.96,0.58 1,0.04 C1.04,-0.5 0.58,-0.92 0,-0.96 Z",
+  // Round pebble — wider than tall
+  "M0,-0.85 C-0.9,-0.9 -1,-0.3 -0.92,0.2 C-0.82,0.7 -0.25,0.9 0.15,0.85 C0.8,0.78 1,0.3 0.92,-0.25 C0.82,-0.68 0.4,-0.82 0,-0.85 Z",
+  // Tall egg
+  "M0.05,-1 C-0.55,-1.02 -0.75,-0.5 -0.7,0.1 C-0.65,0.72 -0.45,1 0.05,1.02 C0.58,1 0.78,0.5 0.7,-0.1 C0.65,-0.6 0.5,-1 0.05,-1 Z",
+  // Wide flat
+  "M0,-0.65 C-1,-0.7 -1.1,-0.15 -0.95,0.3 C-0.78,0.65 0.1,0.7 0.72,0.6 C1.05,0.5 1.05,-0.1 0.92,-0.45 C0.82,-0.68 0.3,-0.7 0,-0.65 Z",
+  // Soft asymmetric blob
+  "M-0.05,-0.92 C-0.75,-0.95 -0.98,-0.3 -0.88,0.25 C-0.72,0.8 -0.05,0.95 0.45,0.88 C0.92,0.8 1,0.2 0.88,-0.35 C0.78,-0.72 0.38,-0.92 -0.05,-0.92 Z",
+];
+
+// Stable hash so a given wiki title always gets the same pebble variant + rotation
+function pebbleHash(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h);
+}
+
+function pebbleForNode(d) {
+  const h = pebbleHash(d.title);
+  const shape = PEBBLE_SHAPES[h % PEBBLE_SHAPES.length];
+  // Rotate by a multiple of ~11° for natural variety without over-tilting
+  const rotation = (h % 33) * 11;
+  return { shape, rotation };
+}
+
+let simulation, svg, g, link, node;
+let allPages = [];
+let allLinks = [];
+let pageByTitle = {};
+let selectedPage = null;
+let activeFilter = 'all';
+let searchDebounce = null;
+
+// ── Initialize ──
+async function init() {
+  setupSideResizer();
+  await Promise.all([loadStats(), loadGraph()]);
+  setupSearch();
+  setupFilters();
+  setupViewTabs();
+  setupTaskForm();
+
+  // Honor #tasks hash for direct linking
+  if (window.location.hash === '#tasks') {
+    switchView('tasks');
+  }
+}
+
+// ── Resizable Side Panel ──
+const SIDE_MIN = 280;
+const SIDE_MAX_FRACTION = 0.75;
+const SIDE_STORAGE_KEY = 'omni:sidePanelWidth';
+
+function setupSideResizer() {
+  const resizer = document.getElementById('side-resizer');
+  const panel = document.getElementById('side-panel');
+  const topBar = document.getElementById('top-bar');
+  if (!resizer || !panel || !topBar) return;
+
+  // Restore saved width
+  const saved = parseInt(localStorage.getItem(SIDE_STORAGE_KEY) || '', 10);
+  if (!isNaN(saved)) applySidePanelWidth(saved);
+  else applySidePanelWidth(panel.getBoundingClientRect().width);
+
+  let dragging = false;
+
+  resizer.addEventListener('mousedown', (e) => {
+    dragging = true;
+    resizer.classList.add('dragging');
+    document.body.classList.add('resizing-side');
+    e.preventDefault();
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    // Panel is flush-right; dragging left should widen it.
+    applySidePanelWidth(window.innerWidth - e.clientX);
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = false;
+    resizer.classList.remove('dragging');
+    document.body.classList.remove('resizing-side');
+    const w = parseInt(panel.style.width, 10);
+    if (!isNaN(w)) localStorage.setItem(SIDE_STORAGE_KEY, String(w));
+  });
+
+  // Keep within bounds if the window shrinks
+  window.addEventListener('resize', () => {
+    applySidePanelWidth(panel.getBoundingClientRect().width);
+  });
+}
+
+function applySidePanelWidth(raw) {
+  const panel = document.getElementById('side-panel');
+  const topBar = document.getElementById('top-bar');
+  if (!panel || !topBar) return;
+  const max = Math.floor(window.innerWidth * SIDE_MAX_FRACTION);
+  const w = Math.max(SIDE_MIN, Math.min(max, Math.round(raw)));
+  panel.style.width = w + 'px';
+  // Top bar sits to the left of the panel + resizer (4px) + 16px breathing gap
+  topBar.style.right = (w + 4 + 16) + 'px';
+  // Reflow the D3 graph so the simulation re-centers in the new container
+  reflowGraph();
+}
+
+function reflowGraph() {
+  if (!svg || !simulation) return;
+  const container = document.getElementById('graph-container');
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+  if (width <= 0 || height <= 0) return;
+  svg.attr('viewBox', [0, 0, width, height]);
+  simulation.force('center', d3.forceCenter(width / 2, height / 2));
+  simulation.alpha(0.25).restart();
+}
+
+// ── Load Data ──
+async function loadGraph() {
+  try {
+    const [pagesResp, linksResp] = await Promise.all([
+      fetch(`${API_BASE}/wiki/pages`),
+      fetch(`${API_BASE}/wiki/links`),
+    ]);
+    const pagesData = await pagesResp.json();
+    const linksData = await linksResp.json();
+
+    allPages = pagesData.pages || [];
+    allLinks = linksData.links || [];
+
+    // Build lookup by title
+    pageByTitle = {};
+    allPages.forEach(p => {
+      pageByTitle[p.title] = p;
+    });
+
+    renderGraph();
+  } catch (e) {
+    const container = document.getElementById('graph-container');
+    container.innerHTML += `<div id="empty-state"><h2>Cannot connect to backend</h2><p>Start the backend: cd backend && uvicorn main:app --port 8100</p></div>`;
+  }
+}
+
+async function loadStats() {
+  try {
+    const resp = await fetch(`${API_BASE}/wiki/stats`);
+    const stats = await resp.json();
+    document.getElementById('stat-pages').textContent = stats.total_pages || 0;
+    document.getElementById('stat-links').textContent = stats.total_links || 0;
+    document.getElementById('stat-raw').textContent = stats.total_raw || 0;
+    document.getElementById('stat-types').textContent =
+      Object.keys(stats.page_types || {}).length;
+  } catch (e) {}
+}
+
+// ── Render Graph ──
+function renderGraph() {
+  const container = document.getElementById('graph-container');
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+
+  d3.select('#graph-svg').selectAll('*').remove();
+
+  svg = d3.select('#graph-svg')
+    .attr('viewBox', [0, 0, width, height]);
+
+  g = svg.append('g');
+
+  // Zoom
+  svg.call(d3.zoom()
+    .scaleExtent([0.1, 4])
+    .on('zoom', (event) => g.attr('transform', event.transform)));
+
+  // Count connections per page title
+  const connectionCount = {};
+  allLinks.forEach(l => {
+    connectionCount[l.source] = (connectionCount[l.source] || 0) + 1;
+    connectionCount[l.target] = (connectionCount[l.target] || 0) + 1;
+  });
+
+  // Build nodes from pages
+  const nodes = allPages.map(p => ({
+    title: p.title,
+    type: p.type || 'misc',
+    summary: p.summary || '',
+    path: p.path || '',
+    tags: p.tags || [],
+    connections: connectionCount[p.title] || 0,
+    radius: Math.max(6, Math.min(22, 5 + (connectionCount[p.title] || 0) * 2)),
+  }));
+
+  const nodeSet = new Set(nodes.map(n => n.title));
+
+  // Build links — only include links where both source and target exist as pages
+  const links = allLinks
+    .filter(l => nodeSet.has(l.source) && nodeSet.has(l.target))
+    .map(l => ({
+      source: l.source,
+      target: l.target,
+      description: l.description,
+    }));
+
+  // Simulation
+  simulation = d3.forceSimulation(nodes)
+    .force('link', d3.forceLink(links).id(d => d.title).distance(180))
+    .force('charge', d3.forceManyBody().strength(-400))
+    .force('center', d3.forceCenter(width / 2, height / 2))
+    .force('collision', d3.forceCollide().radius(d => d.radius + 5));
+
+  // Links
+  link = g.append('g')
+    .selectAll('line')
+    .data(links)
+    .join('line')
+    .attr('class', 'link');
+
+  // Link labels hidden — descriptions shown in side panel on click instead
+
+  // Nodes
+  node = g.append('g')
+    .selectAll('g')
+    .data(nodes)
+    .join('g')
+    .attr('class', 'node')
+    .call(drag(simulation))
+    .on('click', (event, d) => selectPage(d));
+
+  node.append('path')
+    .attr('class', 'pebble')
+    .attr('d', d => pebbleForNode(d).shape)
+    .attr('fill', d => TYPE_COLORS[d.type] || TYPE_COLORS.misc)
+    .attr('transform', d => {
+      const { rotation } = pebbleForNode(d);
+      // Pebble path is normalized to half-extent 1; scale it up to d.radius
+      return `rotate(${rotation}) scale(${d.radius})`;
+    });
+
+  node.append('text')
+    .attr('dy', d => d.radius + 14)
+    .text(d => d.title.length > 22 ? d.title.slice(0, 20) + '...' : d.title);
+
+  // Tick
+  simulation.on('tick', () => {
+    link
+      .attr('x1', d => d.source.x)
+      .attr('y1', d => d.source.y)
+      .attr('x2', d => d.target.x)
+      .attr('y2', d => d.target.y);
+
+    node.attr('transform', d => `translate(${d.x},${d.y})`);
+  });
+}
+
+function drag(simulation) {
+  return d3.drag()
+    .on('start', (event, d) => {
+      if (!event.active) simulation.alphaTarget(0.3).restart();
+      d.fx = d.x; d.fy = d.y;
+    })
+    .on('drag', (event, d) => {
+      d.fx = event.x; d.fy = event.y;
+    })
+    .on('end', (event, d) => {
+      if (!event.active) simulation.alphaTarget(0);
+      d.fx = null; d.fy = null;
+    });
+}
+
+// ── Page Selection ──
+async function selectPage(d) {
+  selectedPage = d;
+
+  // Highlight node and connected links
+  node.classed('selected', n => n.title === d.title);
+  link.classed('highlighted', l =>
+    (l.source.title || l.source) === d.title ||
+    (l.target.title || l.target) === d.title
+  );
+
+  // Show detail panel
+  document.getElementById('page-detail').style.display = '';
+  document.getElementById('connections-section').style.display = '';
+  document.getElementById('detail-title').textContent = d.title;
+
+  const typeBadge = document.getElementById('detail-type');
+  typeBadge.textContent = d.type;
+  typeBadge.className = `badge ${d.type}`;
+
+  // Tags
+  const tags = d.tags || [];
+  document.getElementById('detail-tags').innerHTML =
+    tags.map(t => `<span class="badge concept">${escapeHtml(t)}</span>`).join(' ');
+
+  // Fetch full page content
+  if (d.path) {
+    try {
+      const resp = await fetch(`${API_BASE}/wiki/page?path=${encodeURIComponent(d.path)}`);
+      const data = await resp.json();
+      if (data.body) {
+        // Render markdown safely with DOMPurify, then convert [[wiki links]]
+        const rawHtml = marked.parse(data.body);
+        const cleanHtml = DOMPurify.sanitize(rawHtml);
+        const bodyEl = document.getElementById('detail-body');
+        bodyEl.innerHTML = cleanHtml;
+        // Post-process: find [[Link]] text nodes and make them clickable
+        convertWikiLinks(bodyEl);
+      } else {
+        document.getElementById('detail-body').textContent = d.summary || '';
+      }
+    } catch (e) {
+      document.getElementById('detail-body').textContent = d.summary || '';
+    }
+  }
+
+  // Show connections from link data
+  const connections = allLinks.filter(
+    l => l.source === d.title || (l.source.title || '') === d.title
+      || l.target === d.title || (l.target.title || '') === d.title
+  );
+
+  const connList = document.getElementById('connections-list');
+  connList.innerHTML = '';
+
+  if (connections.length === 0) {
+    connList.innerHTML = '<div style="color:var(--text-hint);font-size:12px">No links</div>';
+  } else {
+    connections.forEach(c => {
+      const otherTitle = (c.source === d.title || (c.source.title || '') === d.title)
+        ? (c.target.title || c.target)
+        : (c.source.title || c.source);
+      const otherPage = pageByTitle[otherTitle];
+      const color = otherPage ? (TYPE_COLORS[otherPage.type] || TYPE_COLORS.misc) : TYPE_COLORS.misc;
+
+      const item = document.createElement('div');
+      item.className = 'connection-item';
+      item.dataset.title = otherTitle;
+      item.addEventListener('click', () => focusPageByTitle(otherTitle));
+
+      const dot = document.createElement('div');
+      dot.className = 'connection-dot';
+      dot.style.background = color;
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = otherTitle;
+
+      const relSpan = document.createElement('span');
+      relSpan.className = 'rel';
+      relSpan.textContent = c.description;
+
+      item.append(dot, nameSpan, relSpan);
+      connList.appendChild(item);
+    });
+  }
+}
+
+function focusPageByTitle(title) {
+  // Find the node in the simulation data
+  const nodes = node.data();
+  const target = nodes.find(n => n.title === title);
+  if (target) {
+    selectPage(target);
+  }
+}
+
+// ── Search ──
+function setupSearch() {
+  const box = document.getElementById('search-box');
+  box.addEventListener('input', (e) => {
+    clearTimeout(searchDebounce);
+    const q = e.target.value.trim();
+
+    if (!q) {
+      // Clear search results, restore graph
+      document.getElementById('search-results').style.display = 'none';
+      node.style('opacity', 1);
+      link.style('opacity', 0.4);
+      return;
+    }
+
+    searchDebounce = setTimeout(async () => {
+      // Highlight matching nodes on graph
+      const qLower = q.toLowerCase();
+      const matchTitles = new Set();
+      node.style('opacity', d => {
+        const match = d.title.toLowerCase().includes(qLower)
+          || (d.summary || '').toLowerCase().includes(qLower)
+          || (d.tags || []).some(t => t.toLowerCase().includes(qLower));
+        if (match) matchTitles.add(d.title);
+        return match ? 1 : 0.1;
+      });
+      link.style('opacity', l =>
+        matchTitles.has(l.source.title || l.source) || matchTitles.has(l.target.title || l.target) ? 0.6 : 0.05
+      );
+
+      // Fetch search results from API
+      try {
+        const resp = await fetch(`${API_BASE}/wiki/search?q=${encodeURIComponent(q)}&limit=15`);
+        const data = await resp.json();
+        const results = data.results || [];
+
+        const searchList = document.getElementById('search-list');
+        searchList.innerHTML = '';
+
+        if (results.length > 0) {
+          document.getElementById('search-results').style.display = '';
+          results.forEach(r => {
+            const item = document.createElement('div');
+            item.className = 'search-result';
+            item.addEventListener('click', () => focusPageByTitle(r.title));
+
+            const badge = document.createElement('span');
+            badge.className = `badge ${r.type}`;
+            badge.style.marginBottom = '2px';
+            badge.textContent = r.type;
+
+            const title = document.createElement('div');
+            title.className = 'sr-title';
+            title.textContent = r.title;
+
+            const summary = document.createElement('div');
+            summary.className = 'sr-summary';
+            summary.textContent = r.summary;
+
+            item.append(badge, title, summary);
+            searchList.appendChild(item);
+          });
+        } else {
+          document.getElementById('search-results').style.display = 'none';
+        }
+      } catch (e) {}
+    }, 250);
+  });
+}
+
+// ── Filters ──
+function setupFilters() {
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      applyFilter();
+    });
+  });
+}
+
+function applyFilter() {
+  if (activeFilter === 'all') {
+    node.style('opacity', 1);
+    link.style('opacity', 0.4);
+    return;
+  }
+  node.style('opacity', d => d.type === activeFilter ? 1 : 0.1);
+  const matchTitles = new Set(
+    allPages.filter(p => (p.type || 'misc') === activeFilter).map(p => p.title)
+  );
+  link.style('opacity', l =>
+    matchTitles.has(l.source.title || l.source) && matchTitles.has(l.target.title || l.target) ? 0.6 : 0.05
+  );
+}
+
+// ── View Tabs ──
+function setupViewTabs() {
+  document.querySelectorAll('.view-tab').forEach(tab => {
+    tab.addEventListener('click', () => switchView(tab.dataset.view));
+  });
+}
+
+function switchView(view) {
+  document.querySelectorAll('.view-tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.view === view)
+  );
+  const topBar = document.getElementById('top-bar');
+  if (view === 'tasks') {
+    document.body.classList.add('tasks-mode');
+    document.getElementById('tasks-container').classList.add('visible');
+    // Sidebar is hidden in tasks mode — let the CSS rule control top-bar width
+    if (topBar) topBar.style.right = '';
+    window.location.hash = 'tasks';
+    loadTasks();
+  } else {
+    document.body.classList.remove('tasks-mode');
+    document.getElementById('tasks-container').classList.remove('visible');
+    // Re-apply the side-panel-aware right offset + reflow graph into new size
+    const panel = document.getElementById('side-panel');
+    if (panel) applySidePanelWidth(panel.getBoundingClientRect().width);
+    if (window.location.hash === '#tasks') {
+      history.replaceState(null, '', window.location.pathname);
+    }
+  }
+}
+
+// ── Tasks ──
+const BUCKET_ORDER = [
+  { key: 'overdue',   label: 'Overdue' },
+  { key: 'today',     label: 'Today' },
+  { key: 'this_week', label: 'This Week' },
+  { key: 'later',     label: 'Later' },
+  { key: 'no_date',   label: 'No Date' },
+  { key: 'completed', label: 'Completed' },
+];
+
+async function loadTasks() {
+  const list = document.getElementById('tasks-list');
+  list.innerHTML = '<div style="color:var(--text-hint);padding:20px;text-align:center">Loading…</div>';
+
+  try {
+    const resp = await fetch(`${API_BASE}/tasks`);
+    const data = await resp.json();
+    const tasks = data.tasks || [];
+
+    document.getElementById('tasks-today-label').textContent =
+      `Today is ${data.today}`;
+
+    if (tasks.length === 0) {
+      list.innerHTML = `
+        <div id="tasks-empty">
+          <h3>No tasks yet</h3>
+          <p>Add one above, or capture by voice in the OMNI pill:<br>
+          <em>"todo: call mum tomorrow"</em></p>
+        </div>`;
+      return;
+    }
+
+    // Group by bucket
+    const buckets = {};
+    BUCKET_ORDER.forEach(b => buckets[b.key] = []);
+    tasks.forEach(t => {
+      const key = t.completed ? 'completed' : t.bucket;
+      if (buckets[key]) buckets[key].push(t);
+    });
+
+    list.innerHTML = '';
+    BUCKET_ORDER.forEach(b => {
+      const items = buckets[b.key];
+      if (items.length === 0) return;
+      list.appendChild(renderBucket(b.key, b.label, items));
+    });
+  } catch (e) {
+    list.innerHTML = `<div style="color:#C47A50;padding:20px">Error loading tasks: ${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function renderBucket(key, label, items) {
+  const section = document.createElement('div');
+  section.className = `task-bucket ${key}`;
+
+  const heading = document.createElement('h3');
+  heading.textContent = label;
+  const count = document.createElement('span');
+  count.className = 'task-bucket-count';
+  count.textContent = items.length;
+  heading.appendChild(count);
+  section.appendChild(heading);
+
+  items.forEach(t => section.appendChild(renderTask(t)));
+  return section;
+}
+
+function renderTask(t) {
+  const item = document.createElement('div');
+  item.className = 'task-item' + (t.completed ? ' completed' : '');
+
+  const checkbox = document.createElement('div');
+  checkbox.className = 'task-checkbox' + (t.completed ? ' checked' : '');
+  checkbox.title = t.completed ? 'Reopen task' : 'Mark complete';
+  checkbox.addEventListener('click', () => toggleTask(t, checkbox));
+
+  const body = document.createElement('div');
+  body.className = 'task-body';
+
+  const text = document.createElement('div');
+  text.className = 'task-text';
+  text.textContent = t.text;
+  body.appendChild(text);
+
+  const meta = document.createElement('div');
+  meta.className = 'task-meta';
+
+  if (t.due_date) {
+    const due = document.createElement('span');
+    const dueClass = (t.bucket === 'overdue') ? 'overdue'
+                   : (t.bucket === 'today') ? 'today' : '';
+    due.className = `task-due ${dueClass}`;
+    due.textContent = `📅 ${t.due_date}`;
+    meta.appendChild(due);
+  }
+
+  (t.links || []).forEach(linkTitle => {
+    const pill = document.createElement('span');
+    pill.className = 'task-link-pill';
+    pill.textContent = linkTitle;
+    pill.title = `Open ${linkTitle} in graph`;
+    pill.addEventListener('click', () => {
+      switchView('graph');
+      setTimeout(() => focusPageByTitle(linkTitle), 60);
+    });
+    meta.appendChild(pill);
+  });
+
+  const source = document.createElement('span');
+  source.className = 'task-source';
+  source.textContent = `from ${t.created_date}`;
+  meta.appendChild(source);
+
+  body.appendChild(meta);
+
+  item.append(checkbox, body);
+  return item;
+}
+
+async function toggleTask(task, checkboxEl) {
+  // Optimistic UI
+  const wasCompleted = task.completed;
+  checkboxEl.classList.toggle('checked');
+  const itemEl = checkboxEl.closest('.task-item');
+  itemEl.classList.toggle('completed');
+
+  try {
+    const resp = await fetch(`${API_BASE}/tasks/toggle`, {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({file: task.file, line: task.line}),
+    });
+    const data = await resp.json();
+    if (!data.success) throw new Error(data.error || 'Toggle failed');
+    // Re-render after a brief pause so the user sees the check animate
+    setTimeout(loadTasks, 250);
+  } catch (e) {
+    // Revert
+    checkboxEl.classList.toggle('checked');
+    itemEl.classList.toggle('completed');
+    alert('Failed to toggle task: ' + e.message);
+  }
+}
+
+function setupTaskForm() {
+  const form = document.getElementById('new-task-form');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('new-task-input');
+    const dateInput = document.getElementById('new-task-date');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const body = {text};
+    if (dateInput.value) body.due_date = dateInput.value;
+
+    try {
+      const resp = await fetch(`${API_BASE}/tasks`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body),
+      });
+      const data = await resp.json();
+      if (!data.success) throw new Error('Create failed');
+      input.value = '';
+      dateInput.value = '';
+      loadTasks();
+    } catch (err) {
+      alert('Failed to add task: ' + err.message);
+    }
+  });
+}
+
+// ── Utils ──
+function escapeHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+function convertWikiLinks(container) {
+  // Walk text nodes and replace [[Title]] with clickable spans
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const nodesToReplace = [];
+  while (walker.nextNode()) {
+    const textNode = walker.currentNode;
+    if (textNode.nodeValue.includes('[[')) {
+      nodesToReplace.push(textNode);
+    }
+  }
+  nodesToReplace.forEach(textNode => {
+    const parts = textNode.nodeValue.split(/\[\[([^\]]+)\]\]/g);
+    if (parts.length <= 1) return;
+    const frag = document.createDocumentFragment();
+    parts.forEach((part, i) => {
+      if (i % 2 === 0) {
+        frag.appendChild(document.createTextNode(part));
+      } else {
+        const span = document.createElement('span');
+        span.className = 'wiki-link';
+        span.textContent = part;
+        span.addEventListener('click', () => focusPageByTitle(part));
+        frag.appendChild(span);
+      }
+    });
+    textNode.parentNode.replaceChild(frag, textNode);
+  });
+}
+
+// ── Start ──
+init();
+</script>
+</body>
+</html>

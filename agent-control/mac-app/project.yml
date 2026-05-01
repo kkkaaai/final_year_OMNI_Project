@@ -1,0 +1,62 @@
+name: OMNIFT
+options:
+  bundleIdPrefix: com.omnift
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+
+targets:
+  OMNIFT:
+    type: application
+    platform: macOS
+    sources:
+      - path: OMNIFT
+        excludes:
+          - "**/.DS_Store"
+    info:
+      path: OMNIFT/Resources/Info.plist
+      properties:
+        LSUIElement: true
+        NSMicrophoneUsageDescription: "OMNI-FT needs microphone access to hear your voice commands when you hold the Fn key."
+        NSAppleEventsUsageDescription: "OMNI-FT needs permission to control other apps to execute your voice commands."
+        NSScreenCaptureUsageDescription: "OMNI-FT needs screen recording to see what you're working on and help you automate tasks."
+        NSBluetoothAlwaysUsageDescription: "OMNI-FT uses Bluetooth to connect to your wearable microphone for hands-free voice commands."
+        NSHumanReadableCopyright: "Copyright 2026 OMNI-FT. All rights reserved."
+        CFBundleDisplayName: OMNI-FT 2.0
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "1"
+    entitlements:
+      path: OMNIFT/OMNIFT.entitlements
+      properties:
+        com.apple.security.device.audio-input: true
+        com.apple.security.automation.apple-events: true
+        com.apple.security.network.client: true
+        com.apple.security.device.bluetooth: true
+        com.apple.security.cs.allow-unsigned-executable-memory: true  # Required for embedded Python interpreter (JIT/FFI)
+        com.apple.security.cs.disable-library-validation: true  # Required for Python C extensions (sqlite-vec, etc.)
+    postBuildScripts:
+      - script: |
+          BUNDLE_SRC="${PROJECT_DIR}/../build/Resources"
+          if [ -d "$BUNDLE_SRC" ]; then
+            cp -R "$BUNDLE_SRC/python-env" "${BUILT_PRODUCTS_DIR}/${CONTENTS_FOLDER_PATH}/Resources/"
+            cp -R "$BUNDLE_SRC/backend" "${BUILT_PRODUCTS_DIR}/${CONTENTS_FOLDER_PATH}/Resources/"
+            cp -R "$BUNDLE_SRC/dashboard" "${BUILT_PRODUCTS_DIR}/${CONTENTS_FOLDER_PATH}/Resources/"
+          fi
+        name: "Bundle Backend Resources"
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.omnift.app2
+        PRODUCT_NAME: "OMNIFT 2.0"
+        INFOPLIST_FILE: OMNIFT/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: OMNIFT/OMNIFT.entitlements
+        GENERATE_INFOPLIST_FILE: false
+        ENABLE_HARDENED_RUNTIME: true
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION: "YES"

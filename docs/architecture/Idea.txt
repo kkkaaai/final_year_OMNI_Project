@@ -1,0 +1,15 @@
+Use Cases
+
+| Use Case               | Description                                    |
+|------------------------|------------------------------------------------|
+| App launching          | Open Figma and create a new file               |
+| Browser control        | Navigate tabs, fill forms, search              |
+| File management        | Move, rename, organize files by voice          |
+| Code writing           | Dictate code or commands to terminal           |
+| Meeting notes          | Auto-transcribe + summarize calls              |
+| Accessibility          | Hands-free computing for motor disabilities    |
+| Workflow automation    | Trigger multi-step sequences by voice          |
+| Screen reading         | Describe what's on screen contextually         |
+
+
+Noah: each tap has one OMNI running

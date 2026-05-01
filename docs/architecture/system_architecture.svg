@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 780" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#333"/>
+    </marker>
+    <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#888"/>
+    </marker>
+    <marker id="arrowhead-loop" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#666"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1260" height="780" fill="#fff"/>
+
+  <!-- Title -->
+  <text x="630" y="32" text-anchor="middle" font-size="16" font-weight="600" fill="#111">OMNI System Architecture</text>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- LAYER 1: WEARABLE DEVICE               -->
+  <!-- ════════════════════════════════════════ -->
+  <rect x="30" y="60" width="230" height="460" rx="4" fill="none" stroke="#333" stroke-width="1.5"/>
+  <text x="145" y="82" text-anchor="middle" font-size="12" font-weight="600" fill="#333">Wearable Device</text>
+  <line x1="50" y1="90" x2="240" y2="90" stroke="#ccc" stroke-width="0.75"/>
+
+  <!-- MCU -->
+  <rect x="52" y="105" width="186" height="36" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="145" y="121" text-anchor="middle" font-size="10" font-weight="500" fill="#222">ESP32-S3-WROOM-1</text>
+  <text x="145" y="133" text-anchor="middle" font-size="8" fill="#666">BLE 5.0 + Wi-Fi SoC</text>
+
+  <!-- Microphone -->
+  <rect x="52" y="152" width="186" height="30" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="145" y="171" text-anchor="middle" font-size="10" font-weight="500" fill="#222">SPH0645LM4H Microphone</text>
+
+  <!-- Speaker Amp -->
+  <rect x="52" y="193" width="186" height="30" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="145" y="212" text-anchor="middle" font-size="10" font-weight="500" fill="#222">MAX98357A Speaker Amp</text>
+
+  <!-- Push Button -->
+  <rect x="52" y="234" width="186" height="30" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="145" y="253" text-anchor="middle" font-size="10" font-weight="500" fill="#222">Push Button (SW1)</text>
+
+  <!-- LED -->
+  <rect x="52" y="275" width="186" height="30" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="145" y="294" text-anchor="middle" font-size="10" font-weight="500" fill="#222">LED Status Indicator</text>
+
+  <!-- Vibration Motor -->
+  <rect x="52" y="316" width="186" height="30" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="145" y="335" text-anchor="middle" font-size="10" font-weight="500" fill="#222">Vibration Motor</text>
+
+  <!-- Power subsystem -->
+  <rect x="52" y="360" width="186" height="56" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="145" y="380" text-anchor="middle" font-size="10" font-weight="500" fill="#222">Power Management</text>
+  <text x="145" y="394" text-anchor="middle" font-size="8" fill="#666">LiPo Battery (3.7V)</text>
+  <text x="145" y="406" text-anchor="middle" font-size="8" fill="#666">MCP73831 Charger + MAX17048 Gauge</text>
+
+  <!-- Layer label -->
+  <text x="145" y="505" text-anchor="middle" font-size="9" font-style="italic" fill="#999">Hardware Layer</text>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- LAYER 2: MAC APPLICATION                -->
+  <!-- ════════════════════════════════════════ -->
+  <rect x="330" y="60" width="290" height="460" rx="4" fill="none" stroke="#333" stroke-width="1.5"/>
+  <text x="475" y="82" text-anchor="middle" font-size="12" font-weight="600" fill="#333">Mac Application</text>
+  <line x1="350" y1="90" x2="600" y2="90" stroke="#ccc" stroke-width="0.75"/>
+
+  <!-- Input subheading -->
+  <text x="475" y="106" text-anchor="middle" font-size="8" font-weight="500" fill="#999" letter-spacing="1">INPUT CAPTURE</text>
+
+  <!-- Keyboard input (Fn path) -->
+  <rect x="345" y="115" width="130" height="44" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="410" y="132" text-anchor="middle" font-size="10" font-weight="500" fill="#222">Keyboard (Fn Key)</text>
+  <text x="410" y="144" text-anchor="middle" font-size="8" fill="#666">HotkeyManager.swift</text>
+  <text x="410" y="154" text-anchor="middle" font-size="7.5" fill="#888">CGEvent tap</text>
+
+  <!-- CoreBluetooth (BLE path) -->
+  <rect x="487" y="115" width="125" height="44" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="549" y="132" text-anchor="middle" font-size="10" font-weight="500" fill="#222">BLEMicManager</text>
+  <text x="549" y="144" text-anchor="middle" font-size="8" fill="#666">CoreBluetooth</text>
+  <text x="549" y="154" text-anchor="middle" font-size="7.5" fill="#888">GATT audio RX</text>
+
+  <!-- AudioRecorder -->
+  <rect x="345" y="175" width="130" height="36" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="410" y="191" text-anchor="middle" font-size="10" font-weight="500" fill="#222">AudioRecorder</text>
+  <text x="410" y="203" text-anchor="middle" font-size="8" fill="#666">AAC 16 kHz mono</text>
+
+  <!-- WAVWriter (BLE audio) -->
+  <rect x="487" y="175" width="125" height="36" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="549" y="191" text-anchor="middle" font-size="10" font-weight="500" fill="#222">WAVWriter</text>
+  <text x="549" y="203" text-anchor="middle" font-size="8" fill="#666">PCM → WAV file</text>
+
+  <!-- Audio file merge point label -->
+  <text x="475" y="227" text-anchor="middle" font-size="8" font-weight="500" fill="#999" letter-spacing="1">SPEECH-TO-TEXT</text>
+
+  <!-- WhisperClient -->
+  <rect x="365" y="236" width="220" height="50" rx="3" fill="#eee" stroke="#333" stroke-width="1.2"/>
+  <text x="475" y="254" text-anchor="middle" font-size="10" font-weight="600" fill="#222">WhisperClient</text>
+  <text x="475" y="267" text-anchor="middle" font-size="8" fill="#666">Transcribes audio file → text</text>
+  <text x="475" y="279" text-anchor="middle" font-size="7.5" fill="#888">OpenAI Whisper API / Supabase proxy</text>
+
+  <!-- Routing subheading -->
+  <text x="475" y="303" text-anchor="middle" font-size="8" font-weight="500" fill="#999" letter-spacing="1">COMMAND ROUTING</text>
+
+  <!-- routeCommand -->
+  <rect x="365" y="312" width="220" height="40" rx="3" fill="#eee" stroke="#333" stroke-width="1.2"/>
+  <text x="475" y="329" text-anchor="middle" font-size="10" font-weight="600" fill="#222">routeCommand(transcript)</text>
+  <text x="475" y="342" text-anchor="middle" font-size="8" fill="#666">input-agnostic text entry point</text>
+
+  <!-- AgentWebSocket -->
+  <rect x="365" y="370" width="220" height="36" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="475" y="386" text-anchor="middle" font-size="10" font-weight="500" fill="#222">AgentWebSocket</text>
+  <text x="475" y="398" text-anchor="middle" font-size="8" fill="#666">WebSocket client to backend</text>
+
+  <!-- Pebble text input (bypass path) -->
+  <rect x="365" y="420" width="220" height="36" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="475" y="436" text-anchor="middle" font-size="10" font-weight="500" fill="#222">PebbleWindowController</text>
+  <text x="475" y="448" text-anchor="middle" font-size="8" fill="#666">Text input → routeCommand() directly</text>
+
+  <!-- Layer label -->
+  <text x="475" y="505" text-anchor="middle" font-size="9" font-style="italic" fill="#999">Application Layer (Swift 6.0)</text>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- EXTERNAL API (Whisper)                  -->
+  <!-- ════════════════════════════════════════ -->
+  <rect x="345" y="555" width="240" height="46" rx="4" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="5,3"/>
+  <text x="465" y="574" text-anchor="middle" font-size="10" font-weight="500" fill="#555">OpenAI Whisper API</text>
+  <text x="465" y="588" text-anchor="middle" font-size="8" fill="#888">api.openai.com/v1/audio/transcriptions</text>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- LAYER 3: OMNI BACKEND                   -->
+  <!-- ════════════════════════════════════════ -->
+  <rect x="690" y="60" width="330" height="460" rx="4" fill="none" stroke="#333" stroke-width="1.5"/>
+  <text x="855" y="82" text-anchor="middle" font-size="12" font-weight="600" fill="#333">OMNI Backend</text>
+  <line x1="710" y1="90" x2="1000" y2="90" stroke="#ccc" stroke-width="0.75"/>
+
+  <!-- Context Builder -->
+  <rect x="712" y="105" width="286" height="62" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="855" y="124" text-anchor="middle" font-size="10" font-weight="600" fill="#222">Context Builder</text>
+  <text x="855" y="138" text-anchor="middle" font-size="8" fill="#666">Semantic Memory (SQLite-vec + FTS5)</text>
+  <text x="855" y="150" text-anchor="middle" font-size="8" fill="#666">Skills Retriever + User Profile + Screen State</text>
+  <text x="855" y="161" text-anchor="middle" font-size="7.5" fill="#888">Assembles system prompt from transcript + context</text>
+
+  <!-- Orchestrator -->
+  <rect x="712" y="182" width="286" height="68" rx="3" fill="#eee" stroke="#333" stroke-width="1.2"/>
+  <text x="855" y="201" text-anchor="middle" font-size="10" font-weight="600" fill="#222">Orchestrator</text>
+  <text x="855" y="216" text-anchor="middle" font-size="9" fill="#444">Perceive → Plan → Execute → Observe</text>
+  <text x="855" y="230" text-anchor="middle" font-size="8" fill="#666">Ministral 8B (Fine-Tuned) via Mistral API</text>
+  <text x="855" y="243" text-anchor="middle" font-size="7.5" fill="#888">Max 10 turns, sliding window of 6 turn-pairs</text>
+
+  <!-- Observe loop arrow -->
+  <path d="M 1000 216 Q 1030 216 1030 196 Q 1030 176 1000 186" fill="none" stroke="#666" stroke-width="1" marker-end="url(#arrowhead-loop)"/>
+  <text x="1038" y="200" text-anchor="start" font-size="7.5" fill="#666">observe</text>
+  <text x="1038" y="210" text-anchor="start" font-size="7.5" fill="#666">loop</text>
+
+  <!-- Executors -->
+  <rect x="712" y="268" width="286" height="130" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="855" y="286" text-anchor="middle" font-size="10" font-weight="600" fill="#222">Executor Router</text>
+  <text x="855" y="298" text-anchor="middle" font-size="7.5" fill="#888">Dispatches by action_type prefix</text>
+  <line x1="730" y1="304" x2="980" y2="304" stroke="#ddd" stroke-width="0.75"/>
+
+  <!-- Individual executors in grid -->
+  <rect x="724" y="312" width="120" height="22" rx="2" fill="#fff" stroke="#888" stroke-width="0.75"/>
+  <text x="784" y="327" text-anchor="middle" font-size="8.5" fill="#333">SystemExecutor</text>
+
+  <rect x="854" y="312" width="130" height="22" rx="2" fill="#fff" stroke="#888" stroke-width="0.75"/>
+  <text x="919" y="327" text-anchor="middle" font-size="8.5" fill="#333">BrowserExecutor</text>
+
+  <rect x="724" y="340" width="120" height="22" rx="2" fill="#fff" stroke="#888" stroke-width="0.75"/>
+  <text x="784" y="355" text-anchor="middle" font-size="8.5" fill="#333">SafariExecutor</text>
+
+  <rect x="854" y="340" width="130" height="22" rx="2" fill="#fff" stroke="#888" stroke-width="0.75"/>
+  <text x="919" y="355" text-anchor="middle" font-size="8.5" fill="#333">PeekabooExecutor</text>
+
+  <rect x="724" y="368" width="120" height="22" rx="2" fill="#fff" stroke="#888" stroke-width="0.75"/>
+  <text x="784" y="383" text-anchor="middle" font-size="8.5" fill="#333">VisionExecutor</text>
+
+  <!-- Mistral API (external) -->
+  <rect x="712" y="415" width="286" height="36" rx="3" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="5,3"/>
+  <text x="855" y="433" text-anchor="middle" font-size="9" fill="#555">Mistral API (LLM inference)</text>
+  <text x="855" y="445" text-anchor="middle" font-size="7.5" fill="#888">api.mistral.ai/v1/chat/completions</text>
+
+  <!-- Layer label -->
+  <text x="855" y="505" text-anchor="middle" font-size="9" font-style="italic" fill="#999">Backend Layer (FastAPI / Python)</text>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- RESULTS BOX                             -->
+  <!-- ════════════════════════════════════════ -->
+  <rect x="690" y="555" width="330" height="80" rx="4" fill="none" stroke="#333" stroke-width="1.5"/>
+  <text x="855" y="575" text-anchor="middle" font-size="12" font-weight="600" fill="#333">User Feedback</text>
+  <line x1="710" y1="582" x2="1000" y2="582" stroke="#ccc" stroke-width="0.75"/>
+
+  <rect x="712" y="592" width="140" height="32" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="782" y="609" text-anchor="middle" font-size="10" font-weight="500" fill="#222">Floating Overlay</text>
+  <text x="782" y="620" text-anchor="middle" font-size="8" fill="#666">Steps + Results</text>
+
+  <rect x="862" y="592" width="140" height="32" rx="3" fill="#f7f7f7" stroke="#555" stroke-width="1"/>
+  <text x="932" y="609" text-anchor="middle" font-size="10" font-weight="500" fill="#222">Pebble UI</text>
+  <text x="932" y="620" text-anchor="middle" font-size="8" fill="#666">Text Input + Status</text>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- CONNECTION ARROWS                       -->
+  <!-- ════════════════════════════════════════ -->
+
+  <!-- Wearable → BLEMicManager (BLE audio stream) -->
+  <line x1="260" y1="137" x2="485" y2="137" stroke="#333" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+  <rect x="288" y="121" width="170" height="16" rx="2" fill="#fff"/>
+  <text x="373" y="132" text-anchor="middle" font-size="8" fill="#555">BLE GATT  8 kHz 16-bit PCM</text>
+
+  <!-- Fn Key → AudioRecorder -->
+  <line x1="410" y1="159" x2="410" y2="173" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+
+  <!-- BLEMicManager → WAVWriter -->
+  <line x1="549" y1="159" x2="549" y2="173" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+
+  <!-- AudioRecorder → WhisperClient -->
+  <line x1="410" y1="211" x2="440" y2="234" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+  <text x="404" y="226" text-anchor="end" font-size="7.5" fill="#888">audio file</text>
+
+  <!-- WAVWriter → WhisperClient -->
+  <line x1="549" y1="211" x2="510" y2="234" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+  <text x="552" y="226" text-anchor="start" font-size="7.5" fill="#888">WAV file</text>
+
+  <!-- WhisperClient → OpenAI API (external call) -->
+  <line x1="475" y1="286" x2="465" y2="553" stroke="#888" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowhead-dashed)"/>
+  <text x="440" y="525" text-anchor="end" font-size="7.5" fill="#888">HTTPS POST</text>
+  <text x="440" y="535" text-anchor="end" font-size="7.5" fill="#888">audio → text</text>
+
+  <!-- WhisperClient → routeCommand (transcript text) -->
+  <line x1="475" y1="286" x2="475" y2="310" stroke="#333" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+  <text x="493" y="301" text-anchor="start" font-size="7.5" fill="#555">text transcript</text>
+
+  <!-- Pebble → routeCommand (direct text, bypass) -->
+  <path d="M 365 438 L 348 438 Q 340 438 340 420 L 340 332 Q 340 322 350 322 L 363 322" fill="none" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+  <text x="322" y="380" text-anchor="end" font-size="7.5" fill="#555">typed text</text>
+  <text x="322" y="390" text-anchor="end" font-size="7.5" fill="#555">(skips STT)</text>
+
+  <!-- routeCommand → AgentWebSocket -->
+  <line x1="475" y1="352" x2="475" y2="368" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+
+  <!-- AgentWebSocket → Context Builder (WebSocket, text transcript) -->
+  <line x1="587" y1="388" x2="710" y2="136" stroke="#333" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <rect x="607" y="235" width="105" height="34" rx="2" fill="#fff"/>
+  <text x="660" y="248" text-anchor="middle" font-size="8" font-weight="500" fill="#333">WebSocket</text>
+  <text x="660" y="259" text-anchor="middle" font-size="7.5" fill="#888">text transcript +</text>
+  <text x="660" y="269" text-anchor="middle" font-size="7.5" fill="#888">screenshot + context</text>
+
+  <!-- Context Builder → Orchestrator -->
+  <line x1="855" y1="167" x2="855" y2="180" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+
+  <!-- Orchestrator → Executors -->
+  <line x1="855" y1="250" x2="855" y2="266" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+
+  <!-- Orchestrator → Mistral API -->
+  <path d="M 1000 230 L 1010 230 Q 1020 230 1020 300 L 1020 430 Q 1020 435 1000 435" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowhead-dashed)"/>
+  <text x="1028" y="340" text-anchor="start" font-size="7.5" fill="#888">LLM</text>
+  <text x="1028" y="350" text-anchor="start" font-size="7.5" fill="#888">calls</text>
+
+  <!-- Backend → Results (WebSocket response) -->
+  <line x1="855" y1="520" x2="855" y2="553" stroke="#333" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+  <text x="870" y="540" text-anchor="start" font-size="8" fill="#555">WebSocket response</text>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- DATA FLOW LEGEND                        -->
+  <!-- ════════════════════════════════════════ -->
+  <text x="40" y="570" font-size="9" font-weight="600" fill="#555">Legend</text>
+  <line x1="40" y1="585" x2="80" y2="585" stroke="#333" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+  <text x="88" y="589" font-size="8" fill="#555">Internal data flow</text>
+  <line x1="40" y1="605" x2="80" y2="605" stroke="#888" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowhead-dashed)"/>
+  <text x="88" y="609" font-size="8" fill="#555">External API call (HTTPS)</text>
+  <rect x="40" y="618" width="40" height="14" rx="2" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="5,3"/>
+  <text x="88" y="629" font-size="8" fill="#555">External service</text>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- FIGURE CAPTION                          -->
+  <!-- ════════════════════════════════════════ -->
+  <text x="630" y="760" text-anchor="middle" font-size="10" fill="#555">Fig. 1. OMNI end-to-end system architecture. Audio from the wearable and keyboard paths is transcribed</text>
+  <text x="630" y="774" text-anchor="middle" font-size="10" fill="#555">on the Mac application via OpenAI Whisper API before the text transcript is sent to the local backend.</text>
+
+</svg>

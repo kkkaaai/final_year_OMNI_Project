@@ -1,0 +1,13 @@
+[project]
+name = "mcp-weather"
+version = "0.1.0"
+description = "Minimal example MCP server for OMNI — a canned weather tool over streamable HTTP."
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.2",
+    "uvicorn[standard]>=0.32",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

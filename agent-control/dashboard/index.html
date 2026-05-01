@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMNI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ================================================================
+       OMNI Dashboard v2 — Design tokens
+       ================================================================ */
+    :root {
+      --bg: #fff;
+      --bg-gray: #f4f2f1;
+      --bg-hover: #eeedeb;
+      --border: #eee;
+      --text: #1e1e1e;
+      --text-2: #4c4c4c;
+      --text-3: #696969;
+      --warmth: #A86B6B;
+      --warmth-light: #C49090;
+      --warmth-glow: #F0DEDE;
+      --warmth-deep: #8B5252;
+      --green: #34c759;
+      --red: #ff3b30;
+      --blue: #0080ff;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Inter', -apple-system, sans-serif;
+      --font-mono: 'SF Mono', 'Menlo', 'Consolas', monospace;
+      --radius-card: 16px;
+      --radius-btn: 8px;
+      --radius-badge: 6px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1E1A15;
+        --bg-gray: #2a2520;
+        --bg-hover: #34302a;
+        --border: #3a3530;
+        --text: #F9F6F2;
+        --text-2: #B0A899;
+        --text-3: #8a7e70;
+        --warmth-glow: rgba(168,107,107,0.15);
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.25);
+      }
+    }
+
+    /* ================================================================
+       Reset & base
+       ================================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* ================================================================
+       Nav
+       ================================================================ */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 40px;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    @media (prefers-color-scheme: dark) {
+      .nav {
+        background: rgba(30,26,21,0.92);
+      }
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .nav-brand {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-gray);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .nav-tab {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 16px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: var(--radius-btn);
+      border: none;
+      background: transparent;
+      color: var(--text-3);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-tab:hover { color: var(--text-2); }
+    .nav-tab.active {
+      background: var(--bg);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ================================================================
+       Container & layout
+       ================================================================ */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .tab-panel {
+      display: none;
+      padding: 40px 0 60px;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================================================================
+       Section headers
+       ================================================================ */
+    .section-label {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+    .section-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+
+    /* ================================================================
+       Stat cards
+       ================================================================ */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--bg-gray);
+      border-radius: var(--radius-card);
+      padding: 20px;
+    }
+    .stat-card .value {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+    .stat-card .label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    /* ================================================================
+       Entry cards (command history)
+       ================================================================ */
+    .entries {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .entry-card {
+      background: var(--bg-gray);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      animation: slideIn 0.3s ease;
+    }
+    .entry-card.faded {
+      opacity: 0.6;
+    }
+    .entry-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    .entry-header:hover {
+      background: var(--bg-hover);
+    }
+    .entry-header:focus-visible {
+      outline: 2px solid var(--warmth-deep);
+      outline-offset: -2px;
+      border-radius: var(--radius-card);
+    }
+    .entry-time {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-3);
+      flex-shrink: 0;
+      min-width: 70px;
+    }
+    .entry-command {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .entry-app {
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-badge);
+    }
+    .badge.success {
+      color: #1a7a35;
+      background: rgba(52,199,89,0.12);
+    }
+    .badge.failed {
+      color: var(--red);
+      background: rgba(255,59,48,0.1);
+    }
+    .entry-chevron {
+      transition: transform 0.2s;
+      color: var(--text-3);
+      flex-shrink: 0;
+    }
+    .entry-card.open .entry-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Steps */
+    .entry-steps {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.3s ease, opacity 0.2s ease;
+    }
+    .entry-card.open .entry-steps {
+      max-height: 2000px;
+      opacity: 1;
+    }
+    .steps-list {
+      padding: 0 20px 16px 56px;
+    }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+    }
+    @media (prefers-color-scheme: dark) {
+      .step { border-bottom-color: rgba(255,255,255,0.04); }
+    }
+    .step:last-child { border-bottom: none; }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-3);
+      width: 18px;
+      flex-shrink: 0;
+      padding-top: 1px;
+    }
+    .step-icon {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      margin-top: 1px;
+    }
+    .step-icon svg { width: 16px; height: 16px; }
+    .step-text {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    /* ================================================================
+       Memory cards
+       ================================================================ */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .memory-card {
+      background: var(--bg-gray);
+      border-radius: var(--radius-card);
+      padding: 20px;
+    }
+    .memory-card.full-width {
+      grid-column: 1 / -1;
+    }
+    .memory-card-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .memory-card-content {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+    .memory-card-content ul {
+      list-style: none;
+      padding: 0;
+    }
+    .memory-card-content li {
+      padding: 3px 0;
+      padding-left: 14px;
+      position: relative;
+    }
+    .memory-card-content li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 11px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--warmth-light);
+    }
+    .memory-empty {
+      font-size: 13px;
+      color: var(--text-3);
+      font-style: italic;
+    }
+
+    /* Recently learned */
+    .learned-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .learned-item {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .learned-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-3);
+      flex-shrink: 0;
+    }
+
+    /* ================================================================
+       Skills & stats
+       ================================================================ */
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .bar-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      width: 100px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .bar-track {
+      flex: 1;
+      height: 24px;
+      background: var(--bg-gray);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--warmth);
+      border-radius: 6px;
+      transition: width 0.6s ease;
+      min-width: 0;
+    }
+    .bar-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-3);
+      width: 36px;
+      flex-shrink: 0;
+    }
+
+    /* Skills list */
+    .skills-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .skill-card {
+      background: var(--bg-gray);
+      border-radius: var(--radius-card);
+      padding: 16px 20px;
+    }
+    .skill-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .skill-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .skill-meta {
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .skill-desc {
+      font-size: 13px;
+      color: var(--text-2);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .skill-confidence-track {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .skill-confidence-fill {
+      height: 100%;
+      background: var(--warmth);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    /* ================================================================
+       Empty state
+       ================================================================ */
+    .empty {
+      text-align: center;
+      padding: 80px 20px;
+      font-size: 14px;
+      color: var(--text-3);
+    }
+    .empty-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-bottom: 8px;
+    }
+
+    /* ================================================================
+       Footer
+       ================================================================ */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    /* ================================================================
+       Responsive
+       ================================================================ */
+    @media (max-width: 768px) {
+      .nav { padding: 0 20px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .memory-grid { grid-template-columns: 1fr; }
+      .entry-header { padding: 14px 16px; gap: 10px; }
+      .entry-command { white-space: normal; }
+      .steps-list { padding-left: 46px; }
+      .bar-label { width: 70px; font-size: 12px; }
+    }
+    @media (max-width: 480px) {
+      .nav-left { gap: 16px; }
+      .nav-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .nav-tab { padding: 6px 12px; font-size: 12px; white-space: nowrap; }
+      .stats { grid-template-columns: 1fr; }
+    }
+    /* ================================================================
+       Reduced motion
+       ================================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      .tab-panel.active { animation: none; }
+      .entry-card { animation: none; }
+      .bar-fill { transition: none; }
+      .skill-confidence-fill { transition: none; }
+      .entry-chevron { transition: none; }
+      .entry-steps { transition: none; }
+    }
+
+    /* Memory card truncation for long content */
+    .memory-card-content.truncated {
+      max-height: 200px;
+      overflow: hidden;
+      position: relative;
+    }
+    .memory-card-content.truncated::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      background: linear-gradient(transparent, var(--bg-gray));
+      pointer-events: none;
+    }
+    .memory-show-more {
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--warmth);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px 0 0;
+    }
+    .memory-show-more:hover { text-decoration: underline; }
+
+    /* Skills empty state spacing */
+    .section-sub + .skills-list .empty {
+      padding-top: 32px;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-left">
+      <a href="/dashboard/" class="nav-brand" aria-label="OMNI Dashboard home">OMNI</a>
+      <div class="nav-tabs" role="tablist">
+        <button role="tab" aria-selected="true" aria-controls="panel-history" class="nav-tab active" data-tab="history">History</button>
+        <button role="tab" aria-selected="false" aria-controls="panel-memory" class="nav-tab" data-tab="memory">Memory</button>
+        <button role="tab" aria-selected="false" aria-controls="panel-skills" class="nav-tab" data-tab="skills">Skills</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- ============================================================
+         Tab 1: Command History
+         ============================================================ -->
+    <div id="panel-history" role="tabpanel" class="tab-panel active">
+      <div class="section-label">Command History</div>
+      <div id="history-stats" class="stats" style="display: none;"></div>
+      <div id="history-entries" class="entries">
+        <div class="empty">Loading...</div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         Tab 2: Memory & Learning
+         ============================================================ -->
+    <div id="panel-memory" role="tabpanel" class="tab-panel">
+      <div class="section-label">Memory &amp; Learning</div>
+      <div id="memory-cards" class="memory-grid"></div>
+      <div class="section-sub">Recently Learned</div>
+      <div id="memory-learned" class="learned-list">
+        <div class="memory-empty">No learnings recorded today.</div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         Tab 3: Skills
+         ============================================================ -->
+    <div id="panel-skills" role="tabpanel" class="tab-panel">
+      <div class="section-label">Skills &amp; Usage</div>
+      <div id="skills-stats" class="stats" style="display: none;"></div>
+      <div id="skills-apps"></div>
+      <div class="section-sub">Active Skills</div>
+      <div id="skills-list" class="skills-list">
+        <div class="empty">Loading...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="container">OMNI &middot; Voice-Controlled Mac Automation</div>
+  </footer>
+
+  <script>
+    /* ==============================================================
+       API helpers
+       ============================================================== */
+    const API = window.location.origin;
+
+    async function get(path) {
+      try {
+        const r = await fetch(API + path);
+        return r.ok ? await r.json() : null;
+      } catch { return null; }
+    }
+
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+
+    /* ==============================================================
+       SVG icons
+       ============================================================== */
+    const ICON_CHECK = '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#34C759" opacity="0.15"/><path d="M5 8.5L7 10.5L11 6" stroke="#34C759" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const ICON_CROSS = '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#FF3B30" opacity="0.15"/><path d="M6 6L10 10M10 6L6 10" stroke="#FF3B30" stroke-width="1.5" stroke-linecap="round"/></svg>';
+    const ICON_CHEV = '<svg aria-hidden="true" width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    /* ==============================================================
+       Tab router
+       ============================================================== */
+    const tabs = document.querySelectorAll('.nav-tab');
+    const panels = document.querySelectorAll('.tab-panel');
+    let activeTab = 'history';
+    let pollTimer = null;
+
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function switchTab(name) {
+      activeTab = name;
+      tabs.forEach(t => {
+        const isActive = t.dataset.tab === name;
+        t.classList.toggle('active', isActive);
+        t.setAttribute('aria-selected', isActive);
+      });
+      panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+
+      clearInterval(pollTimer);
+
+      if (name === 'history') {
+        loadHistory();
+        pollTimer = setInterval(loadHistory, 60000);
+      } else if (name === 'memory') {
+        loadMemory();
+        pollTimer = setInterval(loadMemory, 60000);
+      } else if (name === 'skills') {
+        loadSkills();
+      }
+    }
+
+    /* ==============================================================
+       Tab 1: Command History
+       ============================================================== */
+    let statsCache = null;
+
+    async function loadHistory() {
+      const data = await get('/stats/');
+      if (!data) {
+        document.getElementById('history-entries').innerHTML =
+          '<div class="empty"><div class="empty-title">Unable to load commands</div>Check that the OMNI backend is running on port 8000.</div>';
+        return;
+      }
+      statsCache = data;
+
+      const statsEl = document.getElementById('history-stats');
+      const entriesEl = document.getElementById('history-entries');
+
+      // Stats row
+      statsEl.style.display = 'grid';
+      statsEl.innerHTML =
+        statCard(data.total_executions, 'Total Tasks') +
+        statCard(data.today_count, 'Today') +
+        statCard(data.yesterday_count, 'Yesterday');
+
+      // Entries
+      if (!data.recent || !data.recent.length) {
+        entriesEl.innerHTML = '<div class="empty"><div class="empty-title">No commands yet</div>Speak a command via the Mac app to see it here.</div>';
+        return;
+      }
+
+      entriesEl.innerHTML = '';
+      const filtered = data.recent.filter(t =>
+        !t.transcript || !t.transcript.startsWith('[Previous exchange]')
+      );
+      filtered.forEach((task, i) => {
+        entriesEl.appendChild(renderTask(task, i >= 15));
+      });
+    }
+
+    function statCard(value, label) {
+      return '<div class="stat-card"><div class="value">' + value + '</div><div class="label">' + esc(label) + '</div></div>';
+    }
+
+    function renderTask(task, faded) {
+      const el = document.createElement('div');
+      el.className = 'entry-card' + (faded ? ' faded' : '');
+
+      const time = relativeTime(task.created_at);
+      const apps = (task.apps_touched || []).map(normalizeAppName).join(', ') || 'System';
+      const steps = task.action_types || [];
+      const badge = task.success ? 'success' : 'failed';
+      const badgeLabel = task.success ? 'Success' : 'Failed';
+
+      const hdr = document.createElement('div');
+      hdr.className = 'entry-header';
+      hdr.tabIndex = 0;
+      hdr.setAttribute('role', 'button');
+      hdr.setAttribute('aria-expanded', 'false');
+
+      function toggle() {
+        el.classList.toggle('open');
+        hdr.setAttribute('aria-expanded', el.classList.contains('open'));
+      }
+      hdr.addEventListener('click', toggle);
+      hdr.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); }
+      });
+
+      hdr.innerHTML =
+        '<span class="entry-time">' + esc(time) + '</span>' +
+        '<span class="entry-command">' + esc(task.transcript) + '</span>' +
+        '<div class="entry-meta">' +
+          '<span class="entry-app">' + esc(apps) + '</span>' +
+          '<span class="badge ' + badge + '">' + badgeLabel + '</span>' +
+        '</div>' +
+        (steps.length ? '<span class="entry-chevron">' + ICON_CHEV + '</span>' : '');
+
+      el.appendChild(hdr);
+
+      if (steps.length) {
+        const wrap = document.createElement('div');
+        wrap.className = 'entry-steps';
+        const list = document.createElement('div');
+        list.className = 'steps-list';
+
+        steps.forEach((actionType, i) => {
+          const row = document.createElement('div');
+          row.className = 'step';
+          row.innerHTML =
+            '<span class="step-num">' + (i + 1) + '</span>' +
+            '<span class="step-icon">' + ICON_CHECK + '</span>' +
+            '<span class="step-text">' + esc(formatActionType(actionType)) + '</span>';
+          list.appendChild(row);
+        });
+
+        // Summary as final step
+        if (task.summary) {
+          const summaryRow = document.createElement('div');
+          summaryRow.className = 'step';
+          summaryRow.innerHTML =
+            '<span class="step-num"></span>' +
+            '<span class="step-icon">' + (task.success ? ICON_CHECK : ICON_CROSS) + '</span>' +
+            '<span class="step-text" style="font-weight:500">' + esc(task.summary) + '</span>';
+          list.appendChild(summaryRow);
+        }
+
+        wrap.appendChild(list);
+        el.appendChild(wrap);
+      }
+
+      return el;
+    }
+
+    function normalizeAppName(name) {
+      if (!name) return 'System';
+      if (name.startsWith('file://')) return 'Finder';
+      return name;
+    }
+
+    function formatActionType(at) {
+      return (at || '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function relativeTime(isoStr) {
+      if (!isoStr) return '';
+      const now = Date.now();
+      const then = new Date(isoStr + (isoStr.includes('Z') || isoStr.includes('+') ? '' : 'Z')).getTime();
+      const diffSec = Math.floor((now - then) / 1000);
+
+      if (diffSec < 60) return 'just now';
+      if (diffSec < 3600) return Math.floor(diffSec / 60) + 'm ago';
+      if (diffSec < 86400) return Math.floor(diffSec / 3600) + 'h ago';
+      if (diffSec < 172800) return 'yesterday';
+
+      const d = new Date(then);
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return months[d.getMonth()] + ' ' + d.getDate();
+    }
+
+    /* ==============================================================
+       Tab 2: Memory & Learning
+       ============================================================== */
+    async function loadMemory() {
+      const data = await get('/memory/');
+      if (!data) return;
+
+      renderMemoryCards(data.memory_content || '');
+      renderLearned(data.today_session || '');
+    }
+
+    const MEMORY_PLACEHOLDERS = [
+      '(will be learned)',
+      '(will learn your preferences over time)',
+      '(will learn which apps you use and how)',
+    ];
+
+    function stripPlaceholders(text) {
+      return text.split('\n')
+        .filter(l => !MEMORY_PLACEHOLDERS.some(p => l.includes(p)))
+        .join('\n')
+        .trim();
+    }
+
+    function renderMemoryCards(md) {
+      const container = document.getElementById('memory-cards');
+      const sections = parseMemorySections(md);
+      const sectionOrder = ['About the User', 'Preferences', 'Work', 'Apps & Shortcuts', 'Relationships'];
+
+      let html = '';
+      sectionOrder.forEach((title) => {
+        const raw = sections[title] || '';
+        const content = stripPlaceholders(raw);
+        const isEmpty = !content;
+        const isLong = content.length > 400;
+        const fullWidth = (title === 'Preferences' || title === 'Work') ? ' full-width' : '';
+        const cardId = 'mem-' + title.replace(/\W+/g, '-').toLowerCase();
+
+        html += '<div class="memory-card' + fullWidth + '">';
+        html += '<div class="memory-card-title">' + esc(title) + '</div>';
+        if (isEmpty) {
+          html += '<div class="memory-empty">Nothing stored yet</div>';
+        } else {
+          html += '<div id="' + cardId + '" class="memory-card-content' + (isLong ? ' truncated' : '') + '">' + formatMemoryContent(content) + '</div>';
+          if (isLong) {
+            html += '<button class="memory-show-more" onclick="toggleMemoryCard(\'' + cardId + '\', this)">Show more</button>';
+          }
+        }
+        html += '</div>';
+      });
+
+      container.innerHTML = html;
+    }
+
+    function toggleMemoryCard(id, btn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const isTruncated = el.classList.contains('truncated');
+      el.classList.toggle('truncated');
+      btn.textContent = isTruncated ? 'Show less' : 'Show more';
+    }
+
+    function parseMemorySections(md) {
+      const sections = {};
+      let currentTitle = null;
+      let currentLines = [];
+
+      md.split('\n').forEach(line => {
+        const headerMatch = line.match(/^#\s+(.+)$/);
+        if (headerMatch) {
+          if (currentTitle) sections[currentTitle] = currentLines.join('\n').trim();
+          currentTitle = headerMatch[1].trim();
+          currentLines = [];
+        } else {
+          currentLines.push(line);
+        }
+      });
+      if (currentTitle) sections[currentTitle] = currentLines.join('\n').trim();
+
+      return sections;
+    }
+
+    function formatMemoryContent(text) {
+      const lines = text.split('\n').filter(l => l.trim());
+      const listItems = [];
+      let plain = [];
+
+      lines.forEach(line => {
+        const bulletMatch = line.match(/^[-*]\s+(.+)$/);
+        if (bulletMatch) {
+          listItems.push(bulletMatch[1]);
+        } else {
+          plain.push(line);
+        }
+      });
+
+      let html = '';
+      if (listItems.length) {
+        html += '<ul>';
+        listItems.forEach(item => { html += '<li>' + esc(item) + '</li>'; });
+        html += '</ul>';
+      }
+      if (plain.length) {
+        html += '<p>' + esc(plain.join(' ')) + '</p>';
+      }
+      return html;
+    }
+
+    function renderLearned(sessionMd) {
+      const container = document.getElementById('memory-learned');
+      if (!sessionMd) {
+        container.innerHTML = '<div class="memory-empty">No learnings recorded today.</div>';
+        return;
+      }
+
+      const learned = [];
+      sessionMd.split('\n').forEach(line => {
+        if (line.includes('[learned]')) {
+          const timeMatch = line.match(/(\d{1,2}:\d{2})/);
+          const content = line.replace(/.*\[learned\]\s*/, '').trim();
+          if (content) {
+            learned.push({ time: timeMatch ? timeMatch[1] : '', content });
+          }
+        }
+      });
+
+      if (!learned.length) {
+        container.innerHTML = '<div class="memory-empty">No learnings recorded today.</div>';
+        return;
+      }
+
+      container.innerHTML = learned.map(l =>
+        '<div class="learned-item">' +
+          '<span class="learned-time">' + esc(l.time) + '</span>' +
+          '<span>' + esc(l.content) + '</span>' +
+        '</div>'
+      ).join('');
+    }
+
+    /* ==============================================================
+       Tab 3: Skills & Usage
+       ============================================================== */
+    async function loadSkills() {
+      const [skills, stats] = await Promise.all([
+        get('/skills/'),
+        statsCache ? Promise.resolve(statsCache) : get('/stats/'),
+      ]);
+
+      if (stats) {
+        statsCache = stats;
+
+        // Stats row (reuse from history data)
+        const statsEl = document.getElementById('skills-stats');
+        statsEl.style.display = 'grid';
+        statsEl.innerHTML =
+          statCard(stats.total_executions, 'Total Tasks') +
+          statCard(stats.today_count, 'Today') +
+          statCard(stats.yesterday_count, 'Yesterday');
+
+        // Top apps bar chart
+        renderTopApps(stats.top_apps || []);
+      }
+
+      renderSkillsList(skills || []);
+    }
+
+    function renderTopApps(apps) {
+      const container = document.getElementById('skills-apps');
+      if (!apps.length) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const max = Math.max(...apps.map(a => a.count), 1);
+
+      let html = '<div class="section-sub">Top Apps</div><div class="bar-chart">';
+      apps.forEach(app => {
+        const pct = Math.round((app.count / max) * 100);
+        const name = normalizeAppName(app.app);
+        html +=
+          '<div class="bar-row">' +
+            '<span class="bar-label">' + esc(name) + '</span>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+            '<span class="bar-count">' + app.count + '</span>' +
+          '</div>';
+      });
+      html += '</div>';
+
+      container.innerHTML = html;
+
+      // Trigger bar animation by forcing reflow
+      requestAnimationFrame(() => {
+        container.querySelectorAll('.bar-fill').forEach(bar => {
+          const w = bar.style.width;
+          bar.style.width = '0%';
+          requestAnimationFrame(() => { bar.style.width = w; });
+        });
+      });
+    }
+
+    function renderSkillsList(skills) {
+      const container = document.getElementById('skills-list');
+
+      if (!skills.length) {
+        container.innerHTML =
+          '<div class="empty">' +
+            '<div class="empty-title">No skills yet</div>' +
+            'OMNI learns your workflows over time. Skills will appear here as patterns emerge.' +
+          '</div>';
+        return;
+      }
+
+      container.innerHTML = skills.map(s => {
+        const confPct = Math.round((s.confidence || 0) * 100);
+        const lastUsed = s.last_used || 'Never';
+        const apps = (s.apps || []).join(', ');
+
+        return (
+          '<div class="skill-card">' +
+            '<div class="skill-header">' +
+              '<span class="skill-name">' + esc(s.name) + '</span>' +
+              '<span class="skill-meta">' + s.executions + ' runs' + (apps ? ' &middot; ' + esc(apps) : '') + '</span>' +
+            '</div>' +
+            '<div class="skill-desc">' + esc(s.description) + '</div>' +
+            '<div class="skill-confidence-track"><div class="skill-confidence-fill" style="width:' + confPct + '%"></div></div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    /* ==============================================================
+       Init
+       ============================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadHistory();
+      pollTimer = setInterval(loadHistory, 60000);
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMNI System Flowchart</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0a0a0a;
+    color: #e0e0e0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 32px;
+  }
+  .legend {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #aaa;
+  }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+  .chart-container {
+    width: 100%;
+    max-width: 1200px;
+    background: #111;
+    border: 1px solid #222;
+    border-radius: 16px;
+    padding: 32px;
+    overflow-x: auto;
+  }
+  .mermaid {
+    display: flex;
+    justify-content: center;
+  }
+  .mermaid svg {
+    max-width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<h1>OMNI System Architecture</h1>
+<p class="subtitle">Hardware to Mac App to Backend — Complete Request Lifecycle</p>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#4ecdc4"></div>Hardware Input</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#7c6df0"></div>Mac App (Swift)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f7a44c"></div>Backend (FastAPI)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e85d75"></div>Agentic Loop</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#56b6c2"></div>Executors</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#98c379"></div>External APIs</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e5c07b"></div>Cloud (Supabase)</div>
+</div>
+
+<div class="chart-container">
+<pre class="mermaid">
+flowchart TB
+  %% ── Hardware Input ──
+  subgraph HW["Hardware Input"]
+    direction LR
+    FN["Fn Key Press<br/><small>CGEvent tap</small>"]
+    BLE["ESP32-S3 Wearable<br/><small>INMP441 mic, BLE</small>"]
+    PEBBLE["Pebble UI<br/><small>Floating pill, text input</small>"]
+  end
+
+  %% ── Mac App Layer ──
+  subgraph MAC["Mac App — OMNIFT.app (Swift 6.0)"]
+    direction TB
+
+    subgraph INPUT["Input Handling"]
+      direction LR
+      HK["HotkeyManager<br/><small>Fn keyDown/keyUp</small>"]
+      BLEMGR["BLEMicManager<br/><small>CoreBluetooth</small>"]
+      PEBWIN["PebbleWindowController<br/><small>KeyablePanel</small>"]
+    end
+
+    subgraph AUDIO["Audio Pipeline"]
+      direction LR
+      AR["AudioRecorder<br/><small>AAC 16kHz mono</small>"]
+      WC["WhisperClient<br/><small>transcribe(fileURL)</small>"]
+    end
+
+    AD["AppDelegate.routeCommand()<br/><small>transcript + activeApp + browserURL + screenshot</small>"]
+
+    subgraph TRANSPORT["Transport Layer"]
+      direction LR
+      WS["AgentWebSocket<br/><small>ws://localhost:8000/ws/agent</small>"]
+      HTTP["BackendClient<br/><small>POST /orchestrate/</small>"]
+    end
+
+    subgraph UI["Overlay UI"]
+      direction LR
+      OW["OverlayWindow (NSPanel)"]
+      STATES["listening | processing | steps<br/>result | conversing | askUser"]
+      TTS["ElevenLabsClient<br/><small>TTS narration</small>"]
+    end
+  end
+
+  %% ── Backend Layer ──
+  subgraph BE["Backend — FastAPI (localhost:8000)"]
+    direction TB
+
+    subgraph ROUTES["Route Handlers"]
+      direction LR
+      WSR["ws_agent.py<br/><small>WebSocket endpoint</small>"]
+      HTTPR["orchestrate.py<br/><small>POST /orchestrate/</small>"]
+    end
+
+    subgraph CONTEXT["Context Assembly"]
+      direction TB
+      MI["memory_search.index_all()<br/><small>Index workspace memories</small>"]
+      PS["get_page_snapshot()<br/><small>DOM snapshot if browser</small>"]
+      CB["context_builder.build()<br/><small>identity + profile + memories<br/>+ session + skills + screen</small>"]
+    end
+
+    subgraph LOOP["Agentic Loop (max 10 turns)"]
+      direction TB
+      SYS["COMPACT_SYSTEM_PROMPT<br/><small>22 action types + strategies</small>"]
+      PROV["Provider Registry<br/><small>get_provider()</small>"]
+      PARSE["Parse JSON Response<br/><small>strip_code_fences()</small>"]
+      EXEC["ExecutorRouter<br/><small>execute_single(action)</small>"]
+      OBS["observe_after()<br/><small>DOM → AX → text cascade</small>"]
+      DECIDE{"action_type?"}
+      SLIDE["Sliding Window<br/><small>system + initial + last 6 pairs</small>"]
+    end
+
+    subgraph EXECUTORS["Executor Layer"]
+      direction LR
+      SE["SystemExecutor<br/><small>subprocess, AppleScript</small>"]
+      BRE["BrowserExecutor<br/><small>Chrome Extension CDP</small>"]
+      SAF["SafariExecutor<br/><small>AppleScript + JS</small>"]
+      PEE["PeekabooExecutor<br/><small>AX tree CLI</small>"]
+      VIS["VisionExecutor<br/><small>screencapture, cliclick</small>"]
+    end
+
+    subgraph DATA["Data Layer"]
+      direction LR
+      MEM["Memory Service<br/><small>SQLite FTS5 + sqlite-vec</small>"]
+      SKL["Skills Service<br/><small>SKILL.md retrieval</small>"]
+      FDBK["FeedbackStore<br/><small>thumbs-down signals</small>"]
+      ELOG["ExecutionLog<br/><small>task logging</small>"]
+    end
+
+    DASH["Dashboard<br/><small>/dashboard/ static files</small>"]
+  end
+
+  %% ── External Services ──
+  subgraph EXT["External APIs"]
+    direction LR
+    MIST["Mistral API<br/><small>Ministral 8B fine-tuned</small>"]
+    WHISP["OpenAI Whisper<br/><small>Speech-to-text</small>"]
+    CHROME["Chrome Extension<br/><small>CDP bridge</small>"]
+  end
+
+  %% ── Supabase Cloud ──
+  subgraph CLOUD["Supabase Cloud (Proxy Mode)"]
+    direction LR
+    AUTH["Auth<br/><small>Email + Apple Sign-In</small>"]
+    CHATPROXY["/chat-completions<br/><small>→ Mistral API</small>"]
+    WHISPROXY["/whisper<br/><small>→ OpenAI Whisper</small>"]
+    BILLING["Usage Metering<br/><small>Credits + billing</small>"]
+  end
+
+  %% ── Connections: Hardware → Mac App ──
+  FN --> HK
+  BLE --> BLEMGR
+  PEBBLE --> PEBWIN
+
+  HK --> AR
+  BLEMGR --> AR
+  AR --> WC
+  WC --> AD
+  PEBWIN -->|"text input<br/>skips audio"| AD
+
+  %% ── Whisper routing ──
+  WC -.->|"proxy mode"| WHISPROXY
+  WC -.->|"direct mode"| WHISP
+  WHISPROXY --> WHISP
+
+  %% ── Mac App → Backend ──
+  AD --> WS
+  AD --> HTTP
+  WS --> WSR
+  HTTP --> HTTPR
+
+  %% ── Backend routing ──
+  WSR --> MI
+  HTTPR --> MI
+  MI --> PS
+  PS --> CB
+
+  %% ── Agentic Loop ──
+  CB --> SYS
+  SYS --> PROV
+  PROV -->|"model call"| MIST
+  PROV -.->|"proxy mode"| CHATPROXY
+  CHATPROXY --> MIST
+  MIST --> PARSE
+  PARSE --> EXEC
+
+  %% ── Executor dispatch ──
+  EXEC --> SE
+  EXEC --> BRE
+  EXEC --> SAF
+  EXEC --> PEE
+  EXEC --> VIS
+  BRE --> CHROME
+
+  %% ── Post-execution ──
+  SE --> OBS
+  BRE --> OBS
+  SAF --> OBS
+  PEE --> OBS
+  VIS --> OBS
+  OBS --> DECIDE
+
+  DECIDE -->|"done / conversation"| WSR
+  DECIDE -->|"continue"| SLIDE
+  SLIDE --> PROV
+
+  %% ── Data layer connections ──
+  CB -.-> MEM
+  CB -.-> SKL
+  WSR -.-> FDBK
+  WSR -.-> ELOG
+
+  %% ── Response back to Mac App ──
+  WSR -->|"step_update messages"| WS
+  HTTPR -->|"OrchestrateResponse"| HTTP
+  WS --> OW
+  HTTP --> OW
+  OW --> STATES
+  OW --> TTS
+
+  %% ── Auth flow ──
+  AD -.->|"JWT token"| AUTH
+
+  %% ── Styles ──
+  classDef hw fill:#1a3a38,stroke:#4ecdc4,color:#4ecdc4
+  classDef mac fill:#2a2444,stroke:#7c6df0,color:#c4b8ff
+  classDef be fill:#3a2a18,stroke:#f7a44c,color:#f7a44c
+  classDef loop fill:#3a1a22,stroke:#e85d75,color:#e85d75
+  classDef exec fill:#1a2a30,stroke:#56b6c2,color:#56b6c2
+  classDef ext fill:#1a3020,stroke:#98c379,color:#98c379
+  classDef cloud fill:#32301a,stroke:#e5c07b,color:#e5c07b
+
+  class FN,BLE,PEBBLE hw
+  class HK,BLEMGR,PEBWIN,AR,WC,AD,WS,HTTP,OW,STATES,TTS mac
+  class WSR,HTTPR,MI,PS,CB,DASH,MEM,SKL,FDBK,ELOG be
+  class SYS,PROV,PARSE,EXEC,OBS,DECIDE,SLIDE loop
+  class SE,BRE,SAF,PEE,VIS exec
+  class MIST,WHISP,CHROME ext
+  class AUTH,CHATPROXY,WHISPROXY,BILLING cloud
+
+  style HW fill:#0d1f1d,stroke:#4ecdc4,color:#4ecdc4
+  style MAC fill:#1a1530,stroke:#7c6df0,color:#c4b8ff
+  style BE fill:#1f1a10,stroke:#f7a44c,color:#f7a44c
+  style EXT fill:#101f15,stroke:#98c379,color:#98c379
+  style CLOUD fill:#1f1e10,stroke:#e5c07b,color:#e5c07b
+  style INPUT fill:#1a1530,stroke:#7c6df055,color:#c4b8ff
+  style AUDIO fill:#1a1530,stroke:#7c6df055,color:#c4b8ff
+  style TRANSPORT fill:#1a1530,stroke:#7c6df055,color:#c4b8ff
+  style UI fill:#1a1530,stroke:#7c6df055,color:#c4b8ff
+  style ROUTES fill:#1f1a10,stroke:#f7a44c55,color:#f7a44c
+  style CONTEXT fill:#1f1a10,stroke:#f7a44c55,color:#f7a44c
+  style LOOP fill:#1f0f14,stroke:#e85d7555,color:#e85d75
+  style EXECUTORS fill:#0f1a20,stroke:#56b6c255,color:#56b6c2
+  style DATA fill:#1f1a10,stroke:#f7a44c55,color:#f7a44c
+</pre>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      darkMode: true,
+      background: '#111',
+      primaryColor: '#7c6df0',
+      primaryTextColor: '#e0e0e0',
+      primaryBorderColor: '#333',
+      lineColor: '#555',
+      secondaryColor: '#1a1530',
+      tertiaryColor: '#0d1f1d',
+      fontFamily: 'Inter, -apple-system, sans-serif',
+      fontSize: '13px',
+    },
+    flowchart: {
+      htmlLabels: true,
+      curve: 'basis',
+      padding: 16,
+      nodeSpacing: 30,
+      rankSpacing: 50,
+      useMaxWidth: false,
+    }
+  });
+</script>
+
+</body>
+</html>

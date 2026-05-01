@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 280px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      color: #333;
+      margin: 0;
+    }
+    h1 {
+      font-size: 15px;
+      margin: 0 0 12px 0;
+      font-weight: 600;
+    }
+    .status {
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .status.connected { background: #E8F5E9; color: #2E7D32; }
+    .status.disconnected { background: #FFEBEE; color: #C62828; }
+    .status.partial { background: #FFF3E0; color: #E65100; }
+    .tab-info {
+      padding: 8px 12px;
+      background: #F5F5F5;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 11px;
+      word-break: break-all;
+      line-height: 1.4;
+      color: #555;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    button.primary { background: #2196F3; color: white; }
+    button.primary:hover { background: #1976D2; }
+    button.danger { background: #F44336; color: white; }
+    button.danger:hover { background: #D32F2F; }
+    button.secondary { background: #E0E0E0; color: #333; }
+    button.secondary:hover { background: #BDBDBD; }
+    .settings {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #E0E0E0;
+    }
+    .settings label {
+      font-size: 11px;
+      color: #888;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .settings input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #DDD;
+      border-radius: 4px;
+      font-size: 11px;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <h1>OMNI-FT Relay</h1>
+  <div id="statusBox" class="status disconnected">Checking...</div>
+  <div id="tabInfo" class="tab-info" style="display: none;"></div>
+  <button id="attachBtn" class="primary" style="display: none;">Attach Current Tab</button>
+  <button id="detachBtn" class="danger" style="display: none;">Detach Tab</button>
+  <button id="reconnectBtn" class="secondary">Reconnect</button>
+  <div class="settings">
+    <label>Backend URL</label>
+    <input id="relayUrl" type="text" placeholder="ws://localhost:8000/ws/browser-relay">
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

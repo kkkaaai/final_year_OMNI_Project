@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMNI-FT &middot; Memory</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-left">
+      <a href="/dashboard/" class="nav-brand">OMNI-FT</a>
+      <div class="nav-links">
+        <a href="/dashboard/" class="nav-link">Actions</a>
+        <a href="/dashboard/memory.html" class="nav-link active">Memory</a>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span class="dot" id="status-dot"></span>
+      <span id="status-text"></span>
+    </div>
+  </nav>
+
+  <div class="memory-canvas-wrap">
+    <canvas id="memory-canvas"></canvas>
+    <div id="tooltip" class="memory-tooltip"></div>
+    <div id="empty-msg" class="memory-empty-msg" style="display:none;">
+      No memories yet. Use OMNI-FT to build your memory graph.
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/memory-graph.js"></script>
+</body>
+</html>
